@@ -2,68 +2,51 @@
 import json
 from pathlib import Path
 
-# JSONファイルを読み込む
+# ==========================================
+# 1. 商品データの読み込み
+# ==========================================
+
 data_path = Path("data/products.json")
 
 with data_path.open("r", encoding="utf-8") as file:
     products = json.load(file)
 
-# 必須項目
-required_fields = [
-    "id",
-    "name",
-    "brand",
-    "category",
-    "price",
-    "colors",
-    "seasons",
-    "occasions",
-    "style_tags",
-    "product_url",
-    "image_url"
-]
 
-errors = []
-product_ids = []
+# ==========================================
+# 2. 商品画像のパスを設定
+# ==========================================
 
-# 商品データを1件ずつ検証
+image_dir = Path("images/products")
+
 for product in products:
 
-    # 必須項目の確認
-    for field in required_fields:
-        if field not in product:
-            errors.append(
-                f"{product.get('id', '不明')}: {field} がありません"
-            )
+    product_id = product["id"]
+    image_path = image_dir / f"{product_id}.jpg"
 
-    # IDの重複確認
-    product_id = product.get("id")
-
-    if product_id in product_ids:
-        errors.append(f"IDが重複しています: {product_id}")
+    if image_path.exists():
+        product["image_path"] = str(image_path)
     else:
-        product_ids.append(product_id)
+        product["image_path"] = None
+        print(f"画像が見つかりません：{product_id}.jpg")
 
-    # 商品名の確認
-    if not product.get("name"):
-        errors.append(f"{product_id}: 商品名が空欄です")
 
-    # 価格の確認（boolは数値として扱わない）
-    price = product.get("price")
+# ==========================================
+# 3. 商品データを保存
+# ==========================================
 
-    if isinstance(price, bool) or not isinstance(price, (int, float)) or price < 0:
-        errors.append(f"{product_id}: 価格が正しくありません")
+with data_path.open("w", encoding="utf-8") as file:
+    json.dump(products, file, ensure_ascii=False, indent=2)
 
-    # 商品URLの確認
-    if not product.get("product_url"):
-        errors.append(f"{product_id}: 商品URLがありません")
 
-# 検証結果
-print(f"検証商品数: {len(products)}")
+# ==========================================
+# 4. 結果を表示
+# ==========================================
 
-if errors:
-    print("検証結果: エラーあり")
-    for error in errors:
-        print(error)
-else:
-    print("検証結果: すべて正常です！")
+registered_images = sum(
+    1 for product in products
+    if product["image_path"] is not None
+)
+
+print(f"商品数：{len(products)}件")
+print(f"画像登録数：{registered_images}件")
+print("画像パスの設定が完了しました！")
