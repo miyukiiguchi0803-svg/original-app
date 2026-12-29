@@ -55,7 +55,7 @@ const handleRecommend = async () => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/api/recommend/",
+      `${process.env.NEXT_PUBLIC_API_URL}/api/recommend/`,
       {
         method: "POST",
         headers: {
@@ -112,7 +112,7 @@ const handleTryOn = async () => {
     formData.append("product_ids", JSON.stringify(productIds));
 
     const response = await fetch(
-      "http://127.0.0.1:8000/api/try-on/",
+      `${process.env.NEXT_PUBLIC_API_URL}/api/try-on/`,
       {
         method: "POST",
         body: formData,
@@ -374,7 +374,7 @@ const handleTryOn = async () => {
     {/* 商品画像 */}
     <div className="mb-5 aspect-[3/4] overflow-hidden bg-[#F5F3EF]">
       <img
-        src={`http://127.0.0.1:8000/media/${item.image_path}`}
+        src={`${process.env.NEXT_PUBLIC_API_URL}/media/${item.image_path}`}
         alt={item.name}
         className="h-full w-full object-contain"
       />
