@@ -135,6 +135,7 @@ MAILERS = {
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
+　　"https://original-app-frontend.onrender.com",
 ]
 
 MEDIA_URL = "/media/"
